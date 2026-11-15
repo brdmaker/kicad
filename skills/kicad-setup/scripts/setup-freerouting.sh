@@ -88,9 +88,18 @@ cat > "$DIR/bin/freerouting" <<LAUNCH
 exec "$DIR/rt/bin/java" -Djava.awt.headless=true -jar "$DIR/freerouting.jar" --gui.enabled=false "\$@"
 LAUNCH
 chmod +x "$DIR/bin/freerouting"
+# The branch also carries the routing skill (workflow + tuning guide) and two helper scripts. They are
+# copied for reading/running by hand; this script never executes them and they are not hash-pinned.
+rm -rf "$DIR/skills/freerouting"
+if [ -d "$SRC/skills/freerouting" ]; then
+    mkdir -p "$DIR/skills"
+    cp -r "$SRC/skills/freerouting" "$DIR/skills/freerouting"
+    for h in render_board.py kicad_dsn.py; do [ -f "$SRC/$h" ] && cp "$SRC/$h" "$DIR/$h"; done
+fi
 rm -rf "$SRC"
 
 if [ "$VERIFY" -eq 1 ]; then
     "$DIR/rt/bin/java" -version 2>&1 | head -n 2 >&2 || { echo "error: the bundled JRE does not start" >&2; exit 1; }
 fi
+[ -f "$DIR/skills/freerouting/SKILL.md" ] && echo "routing guide: $DIR/skills/freerouting/SKILL.md (tuning.md next to it)" >&2
 echo "$DIR/bin/freerouting"

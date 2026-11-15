@@ -67,10 +67,17 @@ so the system Java is not used (a plain Java 21 cannot run it).
 Make the DSN with `kicad-cli pcb export specctra -o board.dsn board.kicad_pcb`
 (see the `kicad-cli` skill). `-mp` is the maximum number of routing passes.
 
+**Routing and tuning guide.** `setup-freerouting.sh` also copies the branch's routing skill to
+`~/.cache/freerouting-skill/skills/freerouting/` (`SKILL.md`: DSN -> route -> SES -> DRC workflow,
+`.kicad_dru`/`.kicad_pro` options; `tuning.md`: via-to-pad spacing, via cost, passes, seeds, priority
+nets, planes), plus `render_board.py` (DSN+SES to PNG) and `kicad_dsn.py` next to it. Read them before
+routing a real board. Pass `-de board.dsn+board.kicad_dru` when the board has custom clearance rules:
+they are not in the DSN.
+
 **Trust.** The jar and the JRE are executable code from the fork, so
 `setup-freerouting.sh` does these in order, and runs nothing unless `-V` is given:
 1. Compares the SHA-256 of both files with the pins in `freerouting.sha256`
-   (build of master `099368c6`, branch commit `bbbdf127`) and stops on a mismatch.
+   (build of master `01db81ca`, jar in branch commit `52be88d6`) and stops on a mismatch.
 2. Checks that the JRE archive holds only `rt/` entries, with no absolute or `..`
    paths, then unpacks it.
 3. Writes a launcher, `bin/freerouting`, that starts the jar headless.
@@ -79,11 +86,10 @@ A newer build of the branch is refused until someone has looked at it; then use
 `-A` to accept it and replace the pins. `doctor.sh` checks the installed jar
 against the pins and starts the JRE only with `-r`.
 
-**Not verified here.** In the session where this skill was written, running the
-downloaded Freerouting was blocked by the environment's permission check, so the
-jar and JRE were inspected, hash-checked and unpacked but never started. The
-fork's README reports routing of two test boards with this exact JRE. Run
-`setup-freerouting.sh -V` and a first routing job yourself before relying on it.
+**Verified.** With the pins above, `setup-freerouting.sh -V` passed the hash checks, the bundled JRE
+started (Java 25.0.5) and `bin/freerouting` routed a test board headless (also a 120-net KiCad 10
+board with the same jar and JRE). Not verified: the `.kicad_dru` / `.kicad_pro` options, and importing
+the routed SES back into KiCad.
 
 **After routing.** This toolchain exports the DSN and runs the router; importing
 the routed SES back into the board is not possible with this `kicad-cli`, and

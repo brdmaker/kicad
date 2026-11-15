@@ -25,7 +25,7 @@ what is missing. The branch is about 75 MB, mostly the compressed binaries.
 
 ## Notes
 
-- Freerouting is hash-pinned and unpacked by `kicad-setup`, but was never started in the session that wrote it (the environment blocked running it); run `setup-freerouting.sh -V` first.
+- Freerouting is hash-pinned (master `01db81ca`) and unpacked by `kicad-setup`, together with its routing/tuning guide (`~/.cache/freerouting-skill/skills/freerouting/`, from the `binaries` branch of `brdmaker/freerouting`). The pinned build routed a 120-net KiCad 10 board headless with its bundled JRE; `kicad-setup` itself has not run it from this repo, so run `setup-freerouting.sh -V` first.
 - Everything else here was run against the bundled build. Generated symbols and
   footprints still need checking against the part's datasheet.
 - SolidCraft's CLI is fetched by `kicad-3d/scripts/setup-solidcraft.sh` from the
