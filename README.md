@@ -10,6 +10,7 @@ Skills that drive KiCad headlessly from Claude Code, built on a bundled
 | `kicad-libraries` | Search the official symbol and footprint libraries; create a missing part (datasheet, symbol, footprint) |
 | `kicad-drc` | ERC and DRC with a short summary and an exit code |
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
+| `kicad-net-classes` | Decide the current of each net in the schematic, split heavy returns from signal grounds (net tie), write net classes with the right widths into the project, check a routed board against them (`netclass.py width`, `netclass.py report`) |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
 
 ## Install
