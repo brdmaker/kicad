@@ -77,7 +77,7 @@ they are not in the DSN.
 **Trust.** The jar and the JRE are executable code from the fork, so
 `setup-freerouting.sh` does these in order, and runs nothing unless `-V` is given:
 1. Compares the SHA-256 of both files with the pins in `freerouting.sha256`
-   (build of master `01db81ca`, jar in branch commit `52be88d6`) and stops on a mismatch.
+   (build of master `f975d26e` plus a loop-bound patch, branch commit `ed877eb7`) and stops on a mismatch.
 2. Checks that the JRE archive holds only `rt/` entries, with no absolute or `..`
    paths, then unpacks it.
 3. Writes a launcher, `bin/freerouting`, that starts the jar headless.

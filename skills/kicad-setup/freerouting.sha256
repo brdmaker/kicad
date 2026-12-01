@@ -1,6 +1,6 @@
 # Pinned hashes of the Freerouting build this skill was written against:
-# brdmaker/freerouting, branch "binaries", jar added in commit 52be88d6 (branch head 048aa86b), built from
-# freerouting master 01db81ca (v2.5.1-SNAPSHOT, 2026-11-15). Only the jar and the JRE are pinned.
+# brdmaker/freerouting, branch "binaries" (commit ed877eb7): freerouting master f975d26e (v2.6.1) plus one patch
+# (a loop bound in Simplex.calcDivisionLines; unpatched master hangs on some boards). Only the jar and the JRE are pinned.
 # setup-freerouting.sh refuses other files unless run with -A.
-99fee89cf3ede4edff12b6dcbf7ebcbd4e9e2b3b4c8ec0040313f99f29ec2727  freerouting.jar
+ecfdec5b510d721bfbc82e9237482d94341b7a6c11e60e036cf33c694d56768a  freerouting.jar
 1c1ab4d72a23c4e9bc6c9ada6dd1981f2bcbc0d332e92b58bee99fc9e89fdb71  linux-x64/jre25-freerouting-linux-x64.tar.xz
