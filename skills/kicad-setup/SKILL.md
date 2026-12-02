@@ -70,7 +70,10 @@ Make the DSN with `kicad-cli pcb export specctra -o board.dsn board.kicad_pcb`
 **Routing and tuning guide.** `setup-freerouting.sh` also copies the branch's routing skill to
 `~/.cache/freerouting-skill/skills/freerouting/` (`SKILL.md`: DSN -> route -> SES -> DRC workflow,
 `.kicad_dru`/`.kicad_pro` options; `tuning.md`: via-to-pad spacing, via cost, passes, seeds, priority
-nets, planes), plus `render_board.py` (DSN+SES to PNG) and `kicad_dsn.py` next to it. Read them before
+nets, planes), plus `render_board.py` (DSN+SES to PNG), `check_via_in_pad.py` (+ `dsnlib.py`) and `kicad_dsn.py` next to it. **Vias under pads are not allowed: always route with
+`--router.autorouter.via_in_pad=false --router.autorouter.via_touching_pad=false`** (freerouting otherwise
+switches via-in-pad on by itself when the DSN has one such via), then run `check_via_in_pad.py board.dsn
+board.ses --touch` and require `OK: no vias under pads`. Read the guide before
 routing a real board. Pass `-de board.dsn+board.kicad_dru` when the board has custom clearance rules:
 they are not in the DSN.
 

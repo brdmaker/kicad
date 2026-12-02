@@ -94,7 +94,7 @@ rm -rf "$DIR/skills/freerouting"
 if [ -d "$SRC/skills/freerouting" ]; then
     mkdir -p "$DIR/skills"
     cp -r "$SRC/skills/freerouting" "$DIR/skills/freerouting"
-    for h in render_board.py kicad_dsn.py; do [ -f "$SRC/$h" ] && cp "$SRC/$h" "$DIR/$h"; done
+    for h in render_board.py check_via_in_pad.py dsnlib.py kicad_dsn.py; do [ -f "$SRC/$h" ] && cp "$SRC/$h" "$DIR/$h"; done
 fi
 rm -rf "$SRC"
 
