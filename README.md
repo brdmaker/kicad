@@ -10,6 +10,7 @@ Skills that drive KiCad headlessly from Claude Code, built on a bundled
 | `kicad-libraries` | Search the official symbol and footprint libraries; create a missing part (datasheet, symbol, footprint) |
 | `kicad-drc` | ERC and DRC with a short summary and an exit code |
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
+| `kicad-route` | Route a board with Freerouting and put the result back: DSN export with the rotation fix, SES import, planes after routing, stitching vias, finishing tools, DRC |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
 
 ## Install
@@ -34,8 +35,8 @@ what is missing. The branch is about 75 MB, mostly the compressed binaries.
 - Datasheet and release downloads go through the sandbox's network policy. When
   a host is blocked, the scripts print `NETWORK_BLOCKED host=...` and the skills
   tell Claude to ask the user to allow that host.
-- Not covered: importing an autorouter's SES result. The CLI cannot do it and
-  this build has no Python `pcbnew`; that step still goes through the older
-  KiCad bundle's `_pcbnew` module.
+- Importing an autorouter's SES result: `kicad-cli` cannot do it and this build has no
+  Python `pcbnew`; the `kicad-route` skill does it through the 10.0.8 bundle's `_pcbnew` module
+  (branch `binaries`; `kicad-setup`'s doctor shows whether it is there).
 - KiCad itself is GPLv3 and its libraries are CC-BY-SA 4.0 with an exception for
   use in designs; see the upstream repositories for the exact terms.

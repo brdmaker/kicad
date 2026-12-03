@@ -56,6 +56,9 @@ against its `SHA256SUMS`; the official release and a source build are fallbacks
 skills, copied to `~/.cache/solidcraft-skill/skills/`.
 
 ### 4. Freerouting
+
+The whole routing workflow (rotation fix, SES import, planes after routing, stitching vias, finishing) is the `kicad-route` skill; it also needs the KiCad 10.0.8 bundle
+(`doctor.sh` shows it as `kicad bundle (_pcbnew)`: `git clone --depth 1 --branch binaries https://github.com/brdmaker/kicad kicad-bin && kicad-bin/install.sh ~/kicad-bundle`).
 The autorouter, for boards whose routing is not done. It is a Java program; the
 fork's branch holds the jar, which needs Java 25, together with a minimal JRE 25,
 so the system Java is not used (a plain Java 21 cannot run it).

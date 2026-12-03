@@ -50,6 +50,17 @@ pipeline catches problems, a rule such as
 `(rule "t" (constraint clearance (min 3mm)))` in a scratch copy produces many
 clearance errors and a non-zero exit.
 
+### Pitfalls in `.kicad_dru` files (all found on a real board)
+
+- The file must begin with `(version 1)`. Without it the rules editor says "Missing version statement" and the rules after the first error are not applied.
+- Every number needs a unit: `(min 0.4mm)`. The editor refuses `0.4`; `kicad-cli` may accept it, so a DRC run is not proof that the file is valid.
+- **The last matching rule wins.** Put the general rules first and the exception (for example "inside courtyards") last, or the general rule also applies to the
+  exception's area and makes the pins unroutable.
+- A rule that names a net class that the loaded project does not have ("undefined netclass") means the editor holds an old `.kicad_pro`: close KiCad before
+  pulling or editing the project outside it, or it saves its old copy back.
+- Check that the file is read: add a deliberately strict rule in a scratch copy and see errors, as above. When a rule file is rewritten, rerun the DRC and
+  compare violation types: numbers from runs made without the rules are not comparable.
+
 ## Limits
 
 - Checks only what KiCad's rule engine checks. It does not validate a land
