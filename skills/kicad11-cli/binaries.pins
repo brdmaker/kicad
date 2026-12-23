@@ -1,0 +1,6 @@
+# KiCad 11 headless build this skill was written against: branch and commit of brdmaker/kicad, and the hash of
+# its SHA256SUMS file, which in turn lists the archives. setup.sh refuses anything else.
+branch binaries-11.0.0-rc1
+commit 968119cac8059c6a87eb42f058671e45ebd2163f
+sums acb928d5651b11636f675fc0a52b17cb44d55f0af8db41d172e329ccb241de76
+script_install 6287ee83a5d8f782e1a22cabd65813dc383e3585b2a34be1a7488948128332f7

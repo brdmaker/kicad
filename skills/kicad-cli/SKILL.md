@@ -68,6 +68,8 @@ Existing `KICAD_SYMBOL_DIR`, `KICAD_FOOTPRINT_DIR` and `KICAD_3DMODEL_DIR`
 | Gerbers, drill, placement, BOM, zip for a fabricator | `kicad-fab-export` |
 | STEP / GLB export with component models, renders, 3D bodies for new parts | `kicad-3d` |
 | Search libraries, create a missing symbol and footprint | `kicad-libraries` |
+| Newer build (11.0.0-rc1), no system packages needed, converts files back to KiCad 10 | `kicad11-cli` |
+| Autorouting, changing boards, reviewing changes | `kicad11-routing`, `kicad11-api`, `kicad11-diff` |
 
 ## Limits to know about
 
@@ -75,12 +77,8 @@ Existing `KICAD_SYMBOL_DIR`, `KICAD_FOOTPRINT_DIR` and `KICAD_3DMODEL_DIR`
   saved by it may not open in older stable KiCad releases.
 - There is no Python `pcbnew` module in this build. For scripting use the IPC
   API client (`pip install kicad-python`), which needs a running KiCad.
-- **Autorouting is half covered.** `pcb export specctra` writes the DSN, but this
-  CLI cannot import the router's routed result (SES), and without Python
-  `pcbnew` there is no scripted way to do it here. In the current workflow that
-  step still goes through the older KiCad bundle's raw `_pcbnew` module, outside
-  these skills: export the DSN here, route externally, then import the SES with
-  that bundle and bring the board back for DRC and export.
+- **It cannot import a router's result (SES)** or change a board otherwise. The
+  `kicad11-routing` and `kicad11-api` skills do, with KiCad 11.
 - The system libraries wxWidgets, OpenCascade, Boost and others must be
   installed. If any are missing, `scripts/kicad-cli` lists them and prints the
   apt command for Debian/Ubuntu 24.04.

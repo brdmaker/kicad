@@ -1,0 +1,7 @@
+#!/bin/sh
+# KiCad 11's kicad-cli; installs it on first use. $KICAD11_CLI selects another copy.
+set -eu
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+C="${KICAD11_CLI:-${KICAD11_HOME:-${XDG_CACHE_HOME:-${HOME:-/tmp}/.cache}/kicad11-skill}/kicad/kicad-cli}"
+[ -x "$C" ] || C="$(sh "$HERE/setup.sh")"
+exec "$C" "$@"

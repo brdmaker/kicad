@@ -1,7 +1,8 @@
 # KiCad skills for Claude Code
 
-Skills that drive KiCad headlessly from Claude Code, built on a bundled
-`kicad-cli` (KiCad 10.99 development build, Linux x86_64).
+Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a bundled
+`kicad-cli` (KiCad 10.99 development build), the `kicad11-*` skills on KiCad 11.0.0-rc1
+(fetched from the `binaries-11.0.0-rc1` branch). Linux x86_64.
 
 | Skill | What it does |
 |---|---|
@@ -11,6 +12,10 @@ Skills that drive KiCad headlessly from Claude Code, built on a bundled
 | `kicad-drc` | ERC and DRC with a short summary and an exit code |
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
+| `kicad11-cli` | Install and run KiCad 11.0.0-rc1 (self-contained); convert KiCad 11 files and projects back to KiCad 10 |
+| `kicad11-api` | Change boards headlessly: SES import, update from schematic, zone fills, placement, via-to-pad check |
+| `kicad11-routing` | Autoroute from start to finish with Freerouting, and check the result |
+| `kicad11-diff` | Item-by-item changes of boards and schematics, with pictures; item merge of boards in git |
 
 ## Install
 
@@ -34,8 +39,7 @@ what is missing. The branch is about 75 MB, mostly the compressed binaries.
 - Datasheet and release downloads go through the sandbox's network policy. When
   a host is blocked, the scripts print `NETWORK_BLOCKED host=...` and the skills
   tell Claude to ask the user to allow that host.
-- Not covered: importing an autorouter's SES result. The CLI cannot do it and
-  this build has no Python `pcbnew`; that step still goes through the older
-  KiCad bundle's `_pcbnew` module.
+- KiCad 10 does not open files saved by KiCad 11. The `kicad11-*` tools write a KiCad 10 board back in KiCad 10
+  format; see `kicad11-cli` for everything else.
 - KiCad itself is GPLv3 and its libraries are CC-BY-SA 4.0 with an exception for
   use in designs; see the upstream repositories for the exact terms.

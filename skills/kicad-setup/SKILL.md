@@ -91,13 +91,11 @@ against the pins and starts the JRE only with `-r`.
 
 **Verified.** With the pins above, `setup-freerouting.sh -V` passed the hash checks, the bundled JRE
 started (Java 25.0.5) and `bin/freerouting` routed a test board headless (also a 120-net KiCad 10
-board with the same jar and JRE). Not verified: the `.kicad_dru` / `.kicad_pro` options, and importing
-the routed SES back into KiCad.
+board with the same jar and JRE). Not verified: the `.kicad_dru` / `.kicad_pro`
+options.
 
-**After routing.** This toolchain exports the DSN and runs the router; importing
-the routed SES back into the board is not possible with this `kicad-cli`, and
-there is no Python `pcbnew` in this build. That step still goes through the older
-KiCad bundle's raw `_pcbnew` module, outside these skills.
+**After routing.** The `kicad11-routing` skill runs the whole loop, including the SES import, zone fills and
+checks, with KiCad 11 (`kicad11-cli/scripts/setup.sh`).
 
 ## Network access
 
