@@ -1,0 +1,13 @@
+#!/bin/bash
+# kicad-cli 11 from the bundle, run through the bundle's own dynamic loader and libraries.
+P=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+S="$P/usr/share/kicad"
+: "${HOME:=/tmp}"; export HOME                      # kicad-cli aborts when HOME is empty
+export APPDIR="$P" KICAD_STOCK_DATA_HOME="$S"       # where KiCad looks for its modules, 3D plugins and data
+export KICAD_CONFIG_HOME="${KICAD_CONFIG_HOME:-$P/config}"
+for v in 11 10; do                                  # boards made with KiCad 10 name the KICAD10_ variables
+  for d in SYMBOL_DIR:symbols FOOTPRINT_DIR:footprints 3DMODEL_DIR:3dmodels TEMPLATE_DIR:template; do
+    n="KICAD${v}_${d%%:*}"; [ -n "${!n:-}" ] || export "$n=$S/${d#*:}"
+  done
+done
+exec "$P/lib64/ld-linux-x86-64.so.2" --library-path "$P/usr/lib/x86_64-linux-gnu" "$P/usr/bin/kicad-cli" "$@"
