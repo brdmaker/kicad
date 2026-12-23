@@ -78,6 +78,9 @@ fills it, and checks the whole board again. Do the same with `board.py planes` a
   fill off. The added planes often close it; otherwise add a track or via there.
 - *Dense board:* 0.30 mm around every pad costs room. Lower `--via-pad` before anything else gives way, and say so.
 - *Pads that are meant to have vias:* `--allow REF.PAD`.
+- *A few connections left, or stitching vias wanted:* the finishing tools of `kicad-route` (`find_path.py`, `move_parts_free.py`,
+  `stitch_vias.py`).
+- *Dense board with planes, many open:* existing pours take room from the router; `kicad-route` routes without them.
 - *Slow:* the optimizer can take much longer than the routing; `--router.optimizer.enabled=false` for a first look.
 - Tuning guide: `~/.cache/freerouting-skill/skills/freerouting/tuning.md` (its section on importing the SES predates
   this skill).

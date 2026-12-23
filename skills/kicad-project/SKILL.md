@@ -28,10 +28,10 @@ Work in this order; `project-status.py` checks the right-hand column. Going back
 | 2 | Parts and datasheets | `kicad-libraries` | every IC, transistor and relay names a datasheet; local files exist |
 | 3 | Schematic | written as text or by a generator; look at it (`sch export png`) | ERC without errors |
 | 4 | Footprints | `footprints.py`, `hide-fields.py`, `kicad-libraries` for missing ones | all exist, pads match pins, fields hidden |
-| 5 | Net classes | widths by current in the project file (`kicad-net-classes` where installed) | a class besides Default, with nets assigned |
+| 5 | Net classes | widths by current in the project file (`kicad-net-classes`) | a class besides Default, with nets assigned |
 | 6 | Board | `board.py update` (`kicad11-api`) | outline closed, board and schematic agree |
 | 7 | Placement | `kicad-placement`: rules, blocks; then **the user places by hand**; capture | all parts on the board, no overlaps, rules kept |
-| 8 | Routing and planes | critical nets by hand, `kicad11-routing` | nothing open, no DRC error, copper planes in place |
+| 8 | Routing and planes | critical nets by hand, `kicad11-routing`; finishing tools and stitching vias in `kicad-route` | nothing open, no DRC error, copper planes in place |
 | 9 | Fabrication | `kicad-fab-export`, `kicad-3d` for STEP and renders | outputs in `fab/` newer than the board |
 
 The checks show that a phase is formally complete, not that the design is good. Read datasheets for ratings and pin functions, look

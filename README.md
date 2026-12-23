@@ -14,6 +14,7 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 | `kicad-drc` | ERC and DRC with a short summary and an exit code |
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
 | `kicad-net-classes` | Decide the current of each net in the schematic, split heavy returns from signal grounds (net tie), write net classes with the right widths into the project, check a routed board against them (`netclass.py width`, `netclass.py report`) |
+| `kicad-route` | Routing with the KiCad 10.0.8 bundle, and tools for finishing: stitching vias, a path for a single connection, moving parts free, splitting a net, `.kicad_dru` pitfalls |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
 | `kicad11-cli` | Install and run KiCad 11.0.0-rc1 (self-contained); convert KiCad 11 files and projects back to KiCad 10 |
 | `kicad11-api` | Change boards headlessly: SES import, update from schematic, zone fills, copper planes, placement, via-to-pad check |
@@ -44,5 +45,7 @@ what is missing. The branch is about 75 MB, mostly the compressed binaries.
   tell Claude to ask the user to allow that host.
 - KiCad 10 does not open files saved by KiCad 11. The `kicad11-*` tools write a KiCad 10 board back in KiCad 10
   format; see `kicad11-cli` for everything else.
+- Importing an autorouter's SES result: `kicad-cli` cannot do it. `kicad11-routing` does it with KiCad 11, `kicad-route`
+  with the 10.0.8 bundle's `_pcbnew` module (branch `binaries`; `kicad-setup`'s doctor shows whether it is there).
 - KiCad itself is GPLv3 and its libraries are CC-BY-SA 4.0 with an exception for
   use in designs; see the upstream repositories for the exact terms.

@@ -75,6 +75,15 @@ else
     row "freerouting" "not set" "optional; run setup.sh freerouting for autorouting"
 fi
 
+# --- KiCad 10.0.8 bundle with the Python _pcbnew module (optional): DSN export and SES import of the kicad-route skill
+KB="${KICAD_BUNDLE:-}"
+[ -z "$KB" ] && for d in "$HOME/kicad-bundle" /opt/kicad-10.0.8; do [ -d "$d/usr/lib/python3/dist-packages" ] && KB="$d" && break; done
+if [ -n "$KB" ] && [ -d "$KB/usr/lib/python3/dist-packages" ] && ls "$KB"/usr/lib/python3/dist-packages/_pcbnew* >/dev/null 2>&1; then
+    row "kicad bundle (_pcbnew)" ok "SES import / DSN export for kicad-route  ($KB)"
+else
+    row "kicad bundle (_pcbnew)" "not set" "optional; git clone --depth 1 --branch binaries https://github.com/brdmaker/kicad kicad-bin && kicad-bin/install.sh ~/kicad-bundle  (needed by kicad-route)"
+fi
+
 echo
 if [ "$BAD" -eq 0 ]; then echo "Ready: KiCad, libraries and SolidCraft are set up."; else echo "Not ready: run setup.sh for the items above."; fi
 exit "$BAD"
