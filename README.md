@@ -13,6 +13,7 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 | `kicad-libraries` | Search the official symbol and footprint libraries; create a missing part (datasheet, symbol, footprint) |
 | `kicad-drc` | ERC and DRC with a short summary and an exit code |
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
+| `kicad-net-classes` | Decide the current of each net in the schematic, split heavy returns from signal grounds (net tie), write net classes with the right widths into the project, check a routed board against them (`netclass.py width`, `netclass.py report`) |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
 | `kicad11-cli` | Install and run KiCad 11.0.0-rc1 (self-contained); convert KiCad 11 files and projects back to KiCad 10 |
 | `kicad11-api` | Change boards headlessly: SES import, update from schematic, zone fills, copper planes, placement, via-to-pad check |
