@@ -6,6 +6,8 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 
 | Skill | What it does |
 |---|---|
+| `kicad-project` | **Start here**: a board from requirements to fabrication in nine checked phases; says which skill does what |
+| `kicad-placement` | Blocks per IC beside the board, datasheet rules, capture of a manual placement, update of generator scripts |
 | `kicad-setup` | Install and check everything: kicad-cli, libraries and global tables, SolidCraft CLI, Freerouting (`doctor.sh`, `setup.sh`) |
 | `kicad-cli` | The bundled `kicad-cli` with library setup and 3D model fetching |
 | `kicad-libraries` | Search the official symbol and footprint libraries; create a missing part (datasheet, symbol, footprint) |
