@@ -5,6 +5,7 @@
   board.py update      BOARD [SCHEMATIC] [--dry-run] [--delete-extra] [--by-reference]   "Update PCB from Schematic"
   board.py import-ses  BOARD SESSION.ses [--no-refill]   read an autorouter's result
   board.py refill      BOARD                       fill all zones and save the fills in the file
+  board.py planes      BOARD [--plane NET[:LAYER,...]]... [--remove]   copper pours, default GND on F.Cu,B.Cu
   board.py unroute     BOARD [--net NAME]...       delete unlocked tracks and vias (all nets, or these)
   board.py positions   BOARD [-o FILE.json]        reference -> x, y, rotation, side (mm, degrees)
   board.py place       BOARD FILE.json             move footprints to the positions in the file
@@ -265,6 +266,103 @@ def c_refill(k, a):
     write_back(k, a)
 
 
+PLANE = "auto-plane "        # name of the zones made here: planes() replaces them, a router run drops them first
+POUR = {"clearance": 0.25, "min": 0.2, "gap": 0.3, "spoke": 0.4}          # mm
+
+
+def plane_args(k, wanted):
+    """[(net, [layer, ...])] from NET[:LAYER,...] strings; checked against the board. Default: GND on both outer layers."""
+    names, nets = layer_names(k), {n.name for n in k.call("board.commands.GetNets", board=k.board).nets if n.name}
+    out = []
+    for w in wanted or ["GND"]:
+        net, _, ls = w.partition(":")
+        layers = ls.split(",") if ls else ["F.Cu", "B.Cu"]
+        if net not in nets:
+            near = sorted(n for n in nets if re.search(r"gnd|vss|(^|/)0v", n, re.I))
+            sys.exit("error: no net %s for a copper plane; %sname it with --plane NET[:LAYER,...]; nothing was written"
+                     % (net, "ground-like nets here: %s; " % " ".join(near) if near else ""))
+        if set(layers) - set(names):
+            sys.exit("error: no copper layer %s; the board has %s" % (" ".join(sorted(set(layers) - set(names))), " ".join(names)))
+        out.append((net, layers))
+    if not wanted:
+        more = sorted(n for n in nets if n != "GND" and re.search(r"(^|/|[_-])[A-Z]{1,3}GND$|GND[A-Z]$|(^|/)0V", n))
+        if more:
+            print("warning: other grounds on this board (%s): if one is isolated from GND, keep the GND plane out of its "
+                  "area with a rule area, or name the planes with --plane" % " ".join(more))
+    return out
+
+
+def remove_planes(k):
+    z = [i for i in k.items(k.board, "KOT_PCB_ZONE") if i.name.startswith(PLANE)]
+    delete(k, z)
+    return len(z)
+
+
+def add_planes(k, planes):
+    """Pours over the whole board on these layers, below every pour that is already there. KiCad clips them to the board
+    edge, keeps clearances and rule areas, and drops pieces that touch no pad or via of the net. Returns the names made."""
+    remove_planes(k)
+    enum = kiapi.enum
+    box = k.call("board.commands.GetBoardBoundingBox", board=k.board, mode=enum("BBBM_BOARD_EDGES_ONLY")).box
+    if box.size.x_nm <= 0 or box.size.y_nm <= 0:
+        sys.exit("error: the board has no outline on Edge.Cuts; nothing was written")
+    x0, y0 = box.position.x_nm, box.position.y_nm
+    x1, y1 = x0 + box.size.x_nm, y0 + box.size.y_nm
+    zones = [z for z in k.items(k.board, "KOT_PCB_ZONE") if z.type == enum("ZT_COPPER")]
+    new, made = [], []
+    for net, layers in planes:
+        for layer in layers:
+            num = enum("BL_" + layer.replace(".", "_"))
+            # A pour of the net that is there already has the shape its designer wanted, e.g. ending at an isolation gap.
+            if any(z.copper_settings.net.name == net and num in z.layers for z in zones):
+                print("%s keeps its own %s pour" % (layer, net))
+                continue
+            if any(m.endswith(" " + layer) for m in made):
+                sys.exit("error: two planes for layer %s; nothing was written" % layer)
+            z = kiapi.msg("board.types.Zone", type=enum("ZT_COPPER"), layers=[num], name=PLANE + net + " " + layer, priority=0)
+            pg = z.outline.polygons.add().outline
+            pg.closed = True
+            for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
+                pg.nodes.add().point.CopyFrom(kiapi.msg("common.types.Vector2", x_nm=x, y_nm=y))
+            c = z.copper_settings
+            c.net.name = net
+            c.clearance.value_nm, c.min_thickness.value_nm = int(POUR["clearance"] * NM), int(POUR["min"] * NM)
+            c.connection.zone_connection = enum("ZCS_THERMAL")
+            c.connection.thermal_spokes.width.value_nm = int(POUR["spoke"] * NM)
+            c.connection.thermal_spokes.gap.value_nm = int(POUR["gap"] * NM)
+            c.island_mode, c.fill_mode = enum("IRM_ALWAYS"), enum("ZFM_SOLID")
+            z.border.style, z.border.pitch.value_nm = enum("ZBS_DIAGONAL_EDGE"), int(0.5 * NM)
+            new.append(z)
+            made.append(net + " " + layer)
+    if new:
+        busy = {n for z in new for n in z.layers}
+        if any(z.priority == 0 and busy & set(z.layers) for z in zones):       # make room below the existing pours
+            for z in zones:
+                z.priority += 1
+            k.update(k.board, zones)
+        h = kiapi.msg("common.types.ItemHeader", document=k.board)
+        r = k.call("common.commands.CreateItems", header=h, items=[kiapi.pack(z) for z in new])
+        bad = [c for c in r.created_items if c.status.code != enum("ISC_OK")]
+        if bad or len(r.created_items) != len(new):
+            sys.exit("error: KiCad did not accept a plane: %s; nothing was written" % (bad[0].status if bad else "?"))
+    refill(k)
+    empty = [z.name[len(PLANE):] for z in k.items(k.board, "KOT_PCB_ZONE") if z.name.startswith(PLANE)
+             and not any(len(f.shapes.polygons) for f in z.filled_polygons)]
+    if empty:
+        print("warning: nothing to fill for %s: no pad or via of the net on that layer has room around it" % ", ".join(empty))
+    return made
+
+
+def c_planes(k, a):
+    if a.remove:
+        print("removed %d planes" % remove_planes(k))
+        refill(k)
+    else:
+        made = add_planes(k, plane_args(k, a.plane))
+        print("planes: " + (", ".join(made) or "none needed"))
+    write_back(k, a)
+
+
 def c_unroute(k, a):
     names = set(a.net or [])
     known = {n.name for n in k.call("board.commands.GetNets", board=k.board).nets}
@@ -417,6 +515,7 @@ def main():
         (["--by-reference"], flag))
     add("import-ses", c_import, True, (["session"], {}), (["--no-refill"], flag))
     add("refill", c_refill, True)
+    add("planes", c_planes, True, (["--plane"], {"action": "append", "metavar": "NET[:LAYER,...]"}), (["--remove"], flag))
     add("unroute", c_unroute, True, (["--net"], {"action": "append"}))
     add("positions", c_positions, False, (["-o", "--output"], {}))
     add("place", c_place, True, (["file"], {}))

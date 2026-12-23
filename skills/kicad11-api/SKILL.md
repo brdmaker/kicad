@@ -1,6 +1,6 @@
 ---
 name: kicad11-api
-description: Edit KiCad boards headlessly with KiCad itself, through KiCad 11's API server - import an autorouter's SES, update the board from the schematic, fill zones and save the fills, move and flip parts, delete routing, list vias under or near pads - and write KiCad 10 boards back in KiCad 10 format. Also a small Python client for anything else in the API. Use instead of Python pcbnew or text edits of .kicad_pcb files, whenever a board has to be changed without the GUI.
+description: Edit KiCad boards headlessly with KiCad itself, through KiCad 11's API server - import an autorouter's SES, update the board from the schematic, add copper planes, fill zones and save the fills, move and flip parts, delete routing, list vias under or near pads - and write KiCad 10 boards back in KiCad 10 format. Also a small Python client for anything else in the API. Use instead of Python pcbnew or text edits of .kicad_pcb files, whenever a board has to be changed without the GUI.
 ---
 
 # kicad11-api
@@ -17,6 +17,7 @@ python3 $B positions   board.kicad_pcb -o pos.json        # capture a manual pla
 python3 $B place       board.kicad_pcb pos.json           # reference -> x, y, rot, side (any subset)
 python3 $B import-ses  board.kicad_pcb board.ses          # router result, then zones are refilled
 python3 $B refill      board.kicad_pcb
+python3 $B planes      board.kicad_pcb                    # GND pours on F.Cu and B.Cu; --plane NET:LAYER,...  --remove
 python3 $B unroute     board.kicad_pcb --net GND          # without --net: everything that is not locked
 python3 $B via-pads    board.kicad_pcb --clearance 0.3 --allow U1.49
 ```
@@ -42,6 +43,8 @@ python3 $B via-pads    board.kicad_pcb --clearance 0.3 --allow U1.49
   items it cannot match, belongs to another version and is refused. Parts never move. Sessions without a via library
   (the ones committed in some of our projects) are read as well.
 - **refill** stores the fills in the file, so Gerber and STEP export do not need `--check-zones`.
+- **planes** belongs after every finished routing (`kicad11-routing` does it itself; its SKILL.md has the rules, isolated
+  grounds above all). Running it again replaces the planes it made.
 - **via-pads** measures every via against the real shape of every copper pad, **same net included**, which no KiCad
   DRC rule does. Exit 1 if any is under a pad or nearer than the clearance. `--allow` excepts pads meant to have vias.
 

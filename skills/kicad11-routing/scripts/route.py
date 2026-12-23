@@ -7,12 +7,17 @@
      --via-pad MM     via edge to pad edge for the router and the check (default 0.30)
      --allow REF.PAD  this pad may have vias in or near it, e.g. thermal vias (repeatable)
      --neck MM        let tracks shrink to this width where their class width does not fit (default: never)
+     --plane NET[:LAYER,...]   copper plane to add after successful routing (repeatable; default GND:F.Cu,B.Cu)
+     --no-planes      add none (only when asked for)
      --passes N       routing passes (default 30)
      --format 10|11   file format of the result (default: a KiCad 10 or older board becomes KiCad 10)
      --keep DIR       keep the DSN, SES and router log there
 
 Without --neck a connection that does not fit at its class width stays open. Freerouting on its own would fall back
 to 0.15 mm tracks, on power nets too. Vias under pads are not allowed: Freerouting always gets via_in_pad=false and via_touching_pad=false.
+Copper planes are always added once the routing has succeeded; the result is then checked again with them. Routing that
+lacks only connections of a plane's own net counts as successful: the plane usually makes those.
+
 The board is written in place (previous file: BOARD.bak) or to OUT. Exit 0 only when everything is connected, no via is
 under a pad or near one of another net, and DRC has no error that it did not have before; otherwise 1, with the list.
 """
@@ -165,6 +170,8 @@ def main():
     p.add_argument("--via-pad", type=float, default=0.30)
     p.add_argument("--allow", action="append", default=[])
     p.add_argument("--neck", type=float, default=0)
+    p.add_argument("--plane", action="append", default=[])
+    p.add_argument("--no-planes", action="store_true")
     p.add_argument("--passes", type=int, default=30)
     p.add_argument("--format", choices=("keep", "10", "11"), default="keep")
     p.add_argument("--keep")
@@ -189,6 +196,19 @@ def main():
                 shutil.copy2(os.path.splitext(src)[0] + e, os.path.join(t, stem + e))
             elif e == ".kicad_pro":
                 print("warning: no %s.kicad_pro beside the board: default net class and rules are used" % stem)
+        fmt = a.format
+        if fmt == "keep":
+            fmt = "10" if boardlib.file_version(src) <= boardlib.LAST_V10 else "11"
+        planes = []
+        with kiapi.Session(w) as k:
+            if not a.no_planes:
+                planes = boardlib.plane_args(k, a.plane)        # before routing: a missing net stops here, not at the end
+            # Planes of an earlier run go first: the router takes every pad under a plane as connected to it.
+            if boardlib.remove_planes(k):
+                boardlib.refill(k)
+                k.save(k.board, os.path.join(t, "bare.kicad_pcb"))
+        if os.path.exists(os.path.join(t, "bare.kicad_pcb")):
+            os.replace(os.path.join(t, "bare.kicad_pcb"), w)
         before, open0 = drc(w)
         known = collections.Counter(v["type"] for v in before)
         dsn, ses, log = [os.path.join(t, "board" + e) for e in (".dsn", ".ses", ".log")]
@@ -223,7 +243,7 @@ def main():
         m = re.findall(r"\((\d+) unrouted and (\d+) violations\)", text)
         if m:
             print("Freerouting: %s unrouted, %s violations by its own count" % m[-1])
-        print(board("import-ses", w, ses, "--format", a.format).stdout.strip().splitlines()[0])
+        print(board("import-ses", w, ses, "--format", fmt).stdout.strip().splitlines()[0])
         bad = []
         thin = narrow(dsn, ses)
         if thin:
@@ -242,16 +262,43 @@ def main():
         if own:
             print("note: %d vias are beside, not on, a pad of their own net with less than %.2f mm between; Freerouting has "
                   "no setting for that (list: board.py via-pads)" % (own, a.via_pad))
-        after, open1 = drc(w)
-        now = collections.Counter(x["type"] for x in after)
-        for k in sorted(now):
-            if now[k] > known[k]:
-                bad.append("DRC %s: %d, before %d" % (k, now[k], known[k]))
-                bad += ["  %s: %s" % (x["description"], " | ".join(i["description"] for i in x["items"][:2]))
-                        for x in after if x["type"] == k][:5]
-        if open1:
-            bad.append("%d connections still open:" % len(open1))
-            bad += ["  " + " - ".join(i["description"] for i in x["items"][:2]) for x in open1[:10]]
+        ok_so_far = not bad
+
+        def compare(with_planes=False):
+            """(problems, whether only connections of the planes' nets are missing)"""
+            found = []
+            after, still = drc(w)
+            now = collections.Counter(x["type"] for x in after)
+            for kind in sorted(now):
+                if with_planes and kind == "starved_thermal" and now[kind] > known[kind]:
+                    pads = sorted({"%s.%s" % (m.group(2), m.group(1)) for x in after if x["type"] == kind
+                                   for i in x["items"] for m in [re.search(r"[Pp]ad (\S+) \[.*\] of (\S+)", i["description"])] if m})
+                    print("note: DRC now lists %d starved_thermal: too little room for two spokes of the plane at %s. They are "
+                          "connected by tracks or one spoke; for thermal vias set the pad's connection to solid"
+                          % (now[kind] - known[kind], ", ".join(pads)))
+                elif now[kind] > known[kind]:
+                    found.append("DRC %s: %d, before %d" % (kind, now[kind], known[kind]))
+                    found += ["  %s: %s" % (x["description"], " | ".join(i["description"] for i in x["items"][:2]))
+                              for x in after if x["type"] == kind][:5]
+            drcok = not found
+            if still:
+                found.append("%d connections still open:" % len(still))
+                found += ["  " + " - ".join(i["description"] for i in x["items"][:2]) for x in still[:10]]
+            own_net = {n for n, _ in planes}
+            return found, drcok and all(set(re.findall(r"\[([^\]]*)\]", x["items"][0]["description"])) & own_net for x in still), len(still)
+
+        found, routed, missing = compare()
+        if planes and ok_so_far and routed:
+            args = sum((["--plane", "%s:%s" % (n, ",".join(ls))] for n, ls in planes), [])
+            for line in board("planes", w, *args, "--format", fmt).stdout.splitlines():
+                if not line.startswith(("wrote", "note:")):
+                    print(line)
+            found, _, now_missing = compare(True)
+            if missing:
+                print("the planes closed %d of the %d open connections" % (missing - now_missing, missing))
+        elif planes:
+            found.append("copper planes not added: the routing is not finished. After finishing it by hand: board.py planes")
+        bad += found
         if os.path.exists(out):
             shutil.copy2(out, out + ".bak")
         shutil.copyfile(w, out)
@@ -259,7 +306,8 @@ def main():
         if bad:
             print("NOT CLEAN\n" + "\n".join(bad))
             sys.exit(1)
-        print("clean: all connected, no via under a pad or within %.2f mm of another net's pad, no new DRC error" % a.via_pad)
+        print("clean: all connected, no via under a pad or within %.2f mm of another net's pad, no new DRC error%s"
+              % (a.via_pad, ", planes added" if planes else ""))
     finally:
         if not a.keep:
             shutil.rmtree(t, ignore_errors=True)

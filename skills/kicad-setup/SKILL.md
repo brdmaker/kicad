@@ -64,6 +64,9 @@ so the system Java is not used (a plain Java 21 cannot run it).
 ~/.cache/freerouting-skill/bin/freerouting -de board.dsn -do board.ses -mp 20
 ```
 
+It reports usage to `api.freerouting.app` unless given `--usage_and_diagnostic_data.basic_telemetry=false` (`-da` has no
+effect in this version; `kicad11-routing` passes it).
+
 Make the DSN with `kicad-cli pcb export specctra -o board.dsn board.kicad_pcb`
 (see the `kicad-cli` skill). `-mp` is the maximum number of routing passes.
 

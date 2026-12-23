@@ -44,7 +44,7 @@ class ApiError(Exception):
         self.code = code
 
 
-def msg(name, **fields):
+def msg(name, /, **fields):
     """A new message, e.g. msg('common.types.Vector2', x_nm=1, y_nm=2). NAME is without the leading 'kiapi.'."""
     full = name if name.startswith("google.") else "kiapi." + name
     return message_factory.GetMessageClass(_pool.FindMessageTypeByName(full))(**fields)
@@ -170,7 +170,7 @@ class Session:
         with open(self.log.name) as fh:
             return fh.read()
 
-    def call(self, name, **fields):
+    def call(self, name, /, **fields):
         """Send the message NAME (without 'kiapi.') with these fields; return KiCad's typed answer or raise ApiError."""
         env = msg("common.ApiRequest")
         env.header.client_name = "kicad11-api-%d" % os.getpid()

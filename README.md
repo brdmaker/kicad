@@ -13,8 +13,8 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
 | `kicad11-cli` | Install and run KiCad 11.0.0-rc1 (self-contained); convert KiCad 11 files and projects back to KiCad 10 |
-| `kicad11-api` | Change boards headlessly: SES import, update from schematic, zone fills, placement, via-to-pad check |
-| `kicad11-routing` | Autoroute from start to finish with Freerouting, and check the result |
+| `kicad11-api` | Change boards headlessly: SES import, update from schematic, zone fills, copper planes, placement, via-to-pad check |
+| `kicad11-routing` | Autoroute from start to finish with Freerouting, add copper planes, and check the result |
 | `kicad11-diff` | Item-by-item changes of boards and schematics, with pictures; item merge of boards in git |
 
 ## Install

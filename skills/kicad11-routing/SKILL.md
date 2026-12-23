@@ -1,6 +1,6 @@
 ---
 name: kicad11-routing
-description: Autoroute a KiCad board headlessly from start to finish - KiCad 11 writes the DSN, Freerouting routes, KiCad 11 reads the result back, fills the zones and checks it - with no vias under or near pads and no tracks thinner than their net class. Use when a placed board needs routing or finishing, or when somebody says the SES import cannot be done without the GUI or pcbnew.
+description: Autoroute a KiCad board headlessly from start to finish - KiCad 11 writes the DSN, Freerouting routes, KiCad 11 reads the result back, adds copper planes, and checks it - with no vias under or near pads and no tracks thinner than their net class. Use when a placed board needs routing or finishing, or when somebody says the SES import cannot be done without the GUI or pcbnew.
 ---
 
 # kicad11-routing
@@ -12,6 +12,7 @@ R=~/.claude/skills/kicad11-routing/scripts/route.py
 python3 $R board.kicad_pcb                       # route what is open, keep existing tracks
 python3 $R board.kicad_pcb --fresh -o try.kicad_pcb     # route everything again into another file
 python3 $R board.kicad_pcb --allow U1.49 --keep work/   # thermal pad may have vias; keep DSN, SES, log
+python3 $R board.kicad_pcb --plane GND:F.Cu,B.Cu --plane 3V3:In2.Cu     # default: GND on F.Cu and B.Cu
 python3 $R board.kicad_pcb -- --router.optimizer.enabled=false      # options after -- go to Freerouting
 ```
 
@@ -46,11 +47,35 @@ class, no DRC error that was not there before. Anything else is listed under `NO
   keepouts. Other copper graphics (logos, shapes) are not; DRC reports a collision.
 - Freerouting's telemetry is off (`-da` does not do that in this version).
 
+## Copper planes: always, after successful routing
+
+**A routed board always gets its copper planes.** Once the routing has succeeded, the script adds a GND pour on F.Cu and B.Cu,
+fills it, and checks the whole board again. Do the same with `board.py planes` after routing by hand. Leave them out
+(`--no-planes`) only when the user asks for that.
+
+- *Succeeded* means nothing is wrong except, at most, open connections of the plane's own net: the pour usually makes
+  those (it does on pic_programmer). With anything else open, no planes are added and the output says so: finish the
+  routing, then run `board.py planes BOARD`.
+- **The net is never guessed.** Without a net called `GND` the script stops before routing and lists the ground-like nets;
+  name one with `--plane NET[:LAYER,...]`.
+- **Isolated grounds** (mains supplies, isolated CAN or RS-485, several GNDs): a plane over the whole board would bridge the
+  isolation gap with only the normal clearance. Draw a rule area (no copper pour) over the barrier first, or choose the net
+  and layers with `--plane`. The script warns when it sees other grounds; the decision is the designer's. The same goes for
+  antennas and high-voltage or noisy switch nodes.
+- **A layer that already has a pour of the net is left alone**, however small that pour is: its outline may stop at an isolation
+  gap on purpose. To get the whole board covered, delete that pour first. New planes lie below pours of other nets; if those
+  have priority 0 they are raised by one.
+- The planes are zones named `auto-plane ...`. The next run removes and adds them again, because a router takes every pad
+  under a plane as connected. Rename a zone to keep it.
+- Values: clearance 0.25, minimum width 0.2, thermal gap 0.3, spokes 0.4 mm; loose pieces are dropped. `starved_thermal`
+  findings are printed as a note with the pads: they are connected, but KiCad's DRC keeps listing them.
+- No stitching vias are added. Where the return path matters, add GND vias by hand, away from pads.
+
 ## When it does not come out clean
 
-- *Connections still open:* more passes (`--passes 60`), a smaller via, `--neck`, or move parts. One GND pad open while
+- *Connections still open:* more passes (`--passes 60`), a smaller via, `--neck`, or move parts. A pad open while
   Freerouting says 0 unrouted: it takes a pour as connecting every pad inside its outline, even where tracks cut the
-  fill off; add a track or via there.
+  fill off. The added planes often close it; otherwise add a track or via there.
 - *Dense board:* 0.30 mm around every pad costs room. Lower `--via-pad` before anything else gives way, and say so.
 - *Pads that are meant to have vias:* `--allow REF.PAD`.
 - *Slow:* the optimizer can take much longer than the routing; `--router.optimizer.enabled=false` for a first look.
@@ -65,8 +90,8 @@ Run end to end with KiCad 11.0.0-rc1 and the pinned Freerouting, `--fresh`, opti
 
 | Board | Result |
 |---|---|
-| ecc83 demo (2 layers) | clean; also when run on the already routed board |
-| pic_programmer demo (2 layers, 19 copper texts) | 1 net and 1 GND pad open, nothing else |
+| ecc83 demo (2 layers) | clean with planes; also when run again on the result |
+| pic_programmer demo (2 layers, 19 copper texts) | 1 net and 1 GND pad open, no planes; with `--neck 0.25` clean, the plane closed the GND pad |
 | brdstepper (28 mm, 4 layers, 90 parts, both sides) | 0 vias under pads or near other nets' pads, 21 connections open, one 0.075 mm pad entry reported; opens in KiCad 10.0.8 |
 
 brdstepper with only the board-level via rule left 11 open: on a board this dense the 0.30 mm costs connections. Expect to

@@ -102,6 +102,16 @@ def main():
         check("a refusal leaves the file alone", h == hashlib.sha256(open(b, "rb").read()).hexdigest())
         rc, out = tool("refill", b)
         check("refill", rc == 0, out)
+        with kiapi.Session(b) as k:
+            gnd = "GND" in {n.name for n in k.call("board.commands.GetNets", board=k.board).nets}
+        rc, out = tool("planes", b)
+        check("planes added" if gnd else "planes refused without a GND net", (rc == 0) == gnd, out)
+        if gnd:
+            first = open(b).read().count("auto-plane")
+            rc, out = tool("planes", b)
+            check("a second run replaces them", rc == 0 and open(b).read().count("auto-plane") == first, out)
+            rc, out = tool("planes", b, "--remove")
+            check("planes removed, routing untouched", rc == 0 and "auto-plane" not in open(b).read() and load(b)[1] == cu1, out)
         check("no leftovers", sorted(os.listdir(t)) == sorted(x for x in os.listdir(t) if not x.startswith(".kicad11")))
     finally:
         shutil.rmtree(t, ignore_errors=True)
