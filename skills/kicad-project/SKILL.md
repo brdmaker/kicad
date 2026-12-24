@@ -38,6 +38,13 @@ The checks show that a phase is formally complete, not that the design is good. 
 at every sheet and at the board (`sch export png`, `pcb render`), and say what has not been checked. **Ask the user** for
 requirements, safety and isolation, the fabricator, and the placement; decide the rest and write it into `design.md`.
 
+## During phase 8
+
+Use [`kicad-tune`](../kicad-tune/SKILL.md) to improve one circuit block at a time.
+Keep the last verified project, compare the affected paths and rerun full-board
+checks after each pass. Its report comparison tool flags changed findings even
+when the totals stay the same.
+
 ## Working without the editor
 
 - **Text edits** are fine for schematics (after each: ERC, and `kicad11-diff` to see that only the intended items changed). Change boards

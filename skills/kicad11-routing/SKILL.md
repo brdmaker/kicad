@@ -87,6 +87,13 @@ fills it, and checks the whole board again. Do the same with `board.py planes` a
 
 One stage at a time: `kicad-cli pcb export specctra`, Freerouting, `kicad11-api/scripts/board.py import-ses`.
 
+## Tune a connected board
+
+Use [`kicad-tune`](../kicad-tune/SKILL.md) to improve one circuit block at a time.
+Keep the last verified project, compare the affected paths and rerun full-board
+checks after each pass. Its report comparison tool flags changed findings even
+when the totals stay the same.
+
 ## Checked
 
 Run end to end with KiCad 11.0.0-rc1 and the pinned Freerouting, `--fresh`, optimizer off for brdstepper:

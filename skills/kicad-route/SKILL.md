@@ -100,6 +100,13 @@ Run the router in the background with `setsid nohup ... &` and poll: runs take 1
 - `dsntools.py gndsplit in out [NET]`: pads of NET that no NET track touches become one-pin nets (a way to take a pour-served net out of the router's work).
 - Compare DRC before and after by violation type and item descriptions, not by count: the count hides one error replaced by another.
 
+## Tune a connected board
+
+Use [`kicad-tune`](../kicad-tune/SKILL.md) to improve one circuit block at a time.
+Keep the last verified project, compare the affected paths and rerun full-board
+checks after each pass. Its report comparison tool flags changed findings even
+when the totals stay the same.
+
 ## Tools (all standalone Python, `python3 tool -h` style docstrings at the top)
 
 | File | What |
