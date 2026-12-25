@@ -8,6 +8,10 @@ description: Produce manufacturing outputs for a KiCad board headlessly - Gerber
 Needs the `kicad-cli` skill installed next to this one (or `KICAD_CLI` set), and
 the libraries from its `scripts/install-libs.sh` so footprints resolve.
 
+For every board, refresh the [probe map and fixture CSV](../kicad-probe-map/SKILL.md)
+from the same revision. Check B.Cu-only fixture access and inspect mask and paste.
+Deliver the test files alongside the fabrication archive in the project review.
+
 ## One command: a fabrication package
 
 ```

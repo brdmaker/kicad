@@ -38,6 +38,14 @@ The checks show that a phase is formally complete, not that the design is good. 
 at every sheet and at the board (`sch export png`, `pcb render`), and say what has not been checked. **Ask the user** for
 requirements, safety and isolation, the fabricator, and the placement; decide the rest and write it into `design.md`.
 
+## Design for test on every project
+
+Use [kicad-probe-map](../kicad-probe-map/SKILL.md) from schematic planning
+through handoff. Put every fixture probe on B.Cu for a single-sided test bed.
+Reserve underside access at placement. Regenerate the standard front and mirrored
+back map and coordinate CSV after routing and when the board changes. Include
+them with the review files. Flag missing access or front contacts explicitly.
+
 ## During phase 8
 
 Use [`kicad-tune`](../kicad-tune/SKILL.md) to improve one circuit block at a time.

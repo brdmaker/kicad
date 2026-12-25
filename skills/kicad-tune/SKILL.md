@@ -103,6 +103,10 @@ new findings for review. Exit 2 indicates unusable input. An empty parity list
 can also mean the check was omitted. The script cannot verify command flags,
 waivers, rules or electrical behavior.
 
+Preserve B.Cu access for the single-sided fixture. Regenerate and verify the
+[probe map and CSV](../kicad-probe-map/SKILL.md) on the final board. Compare
+coordinates, net assignments, contact spacing and bottom access with the baseline.
+
 Deliver before/after views, per-net data, full reports and assumptions. For a
 project archive, extract it into a fresh directory, reopen and rerun checks
 there. Report remaining warnings separately from errors. Keep fabrication

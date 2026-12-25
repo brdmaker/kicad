@@ -5,6 +5,10 @@ description: Prepare and keep a KiCad board's placement - lay the parts out in b
 
 # kicad-placement
 
+Reserve B.Cu for all fixture test pads, including SWD, rails and returns.
+Check the pogo pattern and underside component clearances with
+[kicad-probe-map](../kicad-probe-map/SKILL.md) before freezing placement.
+
 The final placement is the designer's work in the KiCad editor. This skill does what comes before and after it. Needs
 `kicad11-cli` (`setup.sh`) and the schematic beside the board; the board must be up to date with it
 (`kicad11-api`: `board.py update`).
