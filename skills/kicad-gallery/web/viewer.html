@@ -1,0 +1,73 @@
+<style>
+html{scroll-behavior:smooth}
+header div{padding:16px 18px 14px}header h1{font-size:29px;letter-spacing:-.7px;line-height:1.15}header nav{margin-top:8px;gap:14px}header nav a{font-size:14px}header nav a:first-child{color:#97f0cf}
+main{padding:14px}#model{padding:0;box-shadow:0 2px 10px #0e292f10;border:1px solid #d5e0e6;position:relative;scroll-margin-top:8px}
+#model button{cursor:pointer;font:inherit;color:#2a4655;background:white;border:1px solid #c9d7de;border-radius:9px;min-height:40px;padding:4px 11px;font-size:14px;font-weight:600;touch-action:manipulation}
+#model button:focus-visible,#stage:focus-visible{outline:3px solid #22ac94;outline-offset:-3px}
+#model button:active{border-color:#087965}#model button[aria-pressed=true]{background:#e5f6ef;color:#006554;border-color:#94ceba}
+#model .tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:8px;gap:4px}
+#model .tabs button{border:0;padding:0 3px;white-space:nowrap}#model .tabs button[aria-pressed=true]{background:#075e56;color:white}
+#stage{height:clamp(315px,51svh,575px);overflow:hidden;position:relative;isolation:isolate;background:radial-gradient(ellipse at 42% 34%,#fdfefe 0%,#e0eaf0 71%,#c9dae4 100%);user-select:none;-webkit-user-select:none}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab;outline:none}
+#stage canvas:active{cursor:grabbing}
+#locator{position:absolute;top:10px;left:10px;display:flex;align-items:center;background:white;border-radius:10px;color:#0b5753;box-shadow:0 2px 6px #16334519;border:1px solid #bfd4dd;max-width:calc(100% - 78px)}
+#finder{font:600 16px system-ui;color:inherit;background:transparent;overflow:hidden;text-overflow:ellipsis;border:none;border-radius:8px;max-width:100%;height:39px;padding:0 7px;min-width:0}
+#stamp{position:absolute;top:15px;left:15px;letter-spacing:.11em;font-size:11px;font-weight:750;color:#3e6073;pointer-events:none}
+#tools{display:flex;position:absolute;inset:auto 10px 10px 10px;justify-content:space-between;pointer-events:none}
+#model #tools button,#model #expand{pointer-events:auto;background:#ffffffec;box-shadow:0 2px 5px #1633450c;display:inline-grid;place-items:center;min-height:40px;min-width:40px;padding:5px;border-color:#cddae2}
+#model #expand{position:absolute;top:9px;right:10px}
+#tools span{display:flex;gap:5px}#model svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#model .row{padding:10px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#model .row button{flex:auto;font-size:13px;padding:4px 7px;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#model .row button::before{content:'';border:1.5px solid currentColor;width:7px;height:7px;border-radius:50%}#model .row button[aria-pressed=true]::before{background:currentColor}
+#model [hidden]{display:none!important}
+#model .row label{font-size:14px;font-weight:600;display:flex;align-items:center;gap:12px;width:100%}#separate{accent-color:#08685e;min-width:100px;height:32px;flex:1}
+#readout{padding:10px 14px 13px;border-top:1px solid #e0e8ec;font-size:14px;color:#42586a;min-height:65px;line-height:1.45}
+#readout strong{color:#124154}#readout a{display:inline;padding:0;border:0}
+#selectRing{position:absolute;width:25px;height:25px;box-shadow:0 0 0 2px #162c40,0 0 0 4px #ffffff90;border:3px solid #69ffcf;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%)}
+#model.wide{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);height:100dvh;border:0;border-radius:0}
+#model.wide #stage{flex:1;min-height:100px}body.expanded{overflow:hidden}
+#model #fail{background:white;padding:12px 16px}#model #fail a{display:inline;border:0}
+#model .info{padding:0 14px 13px;color:#506677;font-size:12px}
+#model .info summary{cursor:pointer;font-weight:550}
+#model.wide .info{display:none}
+#model #init{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;color:#465b6b}
+@media(min-width:700px){#stage{height:clamp(450px,58vh,600px)}#readout{min-height:48px}#model .row{gap:12px}#model .row button{font-size:14px}}
+@media(max-width:385px){main{padding:9px}#model .tabs{padding:6px;gap:1px}#model .row{padding:9px 7px;gap:4px}#model .row button{font-size:12px;padding:4px 6px}#model .tabs button{font-size:13px}}
+@media(max-height:500px) and (orientation:landscape){#model.wide{display:grid;grid-template-columns:1fr 180px;grid-template-rows:auto auto 1fr}#model.wide #stage{height:100%;grid-row:1/4;grid-column:1}#model.wide .tabs{grid-template-columns:1fr 1fr}#model.wide .row{gap:5px;padding:4px}#model.wide #readout{font-size:12px;padding:8px;overflow:auto}}
+#model .row button{font-size:13px;padding:4px 8px;min-height:42px}
+#model .row button:before{display:none}
+#model .row{gap:4px;padding:9px}
+#model #layers button{padding:3px 5px}
+@media(max-width:410px){#model #layers button{font-size:12px;padding:3px 4px}}
+@media(max-width:354px){#model #layers{display:grid;grid-template-columns:repeat(3,1fr)}}
+</style>
+<section id="model" aria-label="Interactive hardware model">
+<div class="tabs" aria-label="3D views">
+<button data-mode="case" aria-pressed="true">Case</button><button data-mode="open" aria-pressed="false">Open</button><button data-mode="explode" aria-pressed="false">Exploded</button><button data-mode="board" aria-pressed="false">PCB</button>
+</div>
+<div id="stage">
+<label id="locator" hidden><select id="finder" aria-label="Find a probe"><option value="">Find a probe…</option></select></label>
+<span id="init">Loading 3D model…</span>
+<div id="stamp">3D &nbsp; / &nbsp; ASSEMBLY</div>
+<button id="expand" aria-label="Expand viewer" title="Expand viewer"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+<div id="selectRing" hidden></div>
+<div id="tools">
+<span>
+<button id="reset" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.3 11a9 9 0 1 1 2.5 7.5"/></svg></button>
+<button id="turn" title="View opposite side" aria-label="View opposite side"><svg viewBox="0 0 24 24"><path d="m3 9 4-4M3 9l4 4M3 9h14m4 6-4-4m4 4-4 4m4-4H7"/></svg></button>
+</span><span>
+<button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+</span>
+</div></div>
+<div class="row" id="layers" aria-label="Visible parts">
+<button data-part="cover" aria-pressed="true">Cover</button><button data-part="panel" aria-pressed="true">Panel</button><button data-part="base" aria-pressed="true">Base</button><button id="fasteners" aria-pressed="true">Screws</button><button data-part="rail" aria-pressed="false">DIN rail</button>
+</div>
+<div class="row" id="spread" hidden><label>Separation <input type="range" min="0" max="100" value="82" id="separate"></label></div>
+<div class="row" id="boardTools" hidden>
+<button id="topSide" aria-pressed="true">Front</button><button id="backSide" aria-pressed="false">Back</button><button id="pads" aria-pressed="false">Probes</button>
+</div>
+<div id="readout" aria-live="polite">Drag to rotate. Pinch to zoom. Use two fingers to pan.</div>
+<details class="info"><summary>About the model</summary>KiCad board layers with simplified component bodies. Heights and plug clearances still need a physical fit check. Probe coordinates use the front-view top-left origin.</details>
+</section>

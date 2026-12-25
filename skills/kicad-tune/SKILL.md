@@ -111,3 +111,8 @@ Deliver before/after views, per-net data, full reports and assumptions. For a
 project archive, extract it into a fresh directory, reopen and rerun checks
 there. Report remaining warnings separately from errors. Keep fabrication
 pending unresolved safety, schematic, thermal and signal-integrity checks.
+
+## Mobile handoff
+
+Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
+Refresh the viewer and static images from the final verified board.

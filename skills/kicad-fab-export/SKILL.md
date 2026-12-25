@@ -74,3 +74,8 @@ include an MPN or LCSC field.
 - Gerber output follows KiCad's defaults, not the board's saved plot settings.
 - A variant board (`--variant`) is not exposed by the script; call kicad-cli
   directly with `--variant NAME`.
+
+## Mobile handoff
+
+Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
+Keep the mobile review outside the manufacturing ZIP and link the checked files separately.

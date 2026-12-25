@@ -15,6 +15,7 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
 | `kicad-net-classes` | Decide the current of each net in the schematic, split heavy returns from signal grounds (net tie), write net classes with the right widths into the project, check a routed board against them (`netclass.py width`, `netclass.py report`) |
 | `kicad-route` | Routing with the KiCad 10.0.8 bundle, and tools for finishing: stitching vias, a path for a single connection, moving parts free, splitting a net, `.kicad_dru` pitfalls |
+| [`kicad-gallery`](skills/kicad-gallery/SKILL.md) | Build a mobile 3D viewer and offline gallery for every project, including assembly layers, probes and downloads |
 | [`kicad-probe-map`](skills/kicad-probe-map/SKILL.md) | Plan B.Cu test points for one-sided fixtures and generate front/back probe maps and fixture coordinates |
 | [`kicad-tune`](skills/kicad-tune/SKILL.md) | Tune one circuit block at a time, compare electrical paths and DRC reports, and preserve verified routing |
 | `kicad-3d` | STEP/GLB export with component models, renders, simple 3D bodies via SolidCraft's CLI |
@@ -34,10 +35,13 @@ The skills find each other as siblings in the skills folder. Runtime packages
 (wxWidgets, OpenCascade, Boost and others) must be installed; the wrapper lists
 what is missing. The branch is about 75 MB, mostly the compressed binaries.
 
+For mobile reviews, follow the [gallery setup](skills/kicad-gallery/SKILL.md#build-locally)
+for npm and Python dependencies. The gallery was tested with KiCad 9.0.2.
+
 ## Notes
 
 - Freerouting is hash-pinned (`brdmaker` branch: master `4b889972` + our patches) and unpacked by `kicad-setup`, together with its routing/tuning guide (`~/.cache/freerouting-skill/skills/freerouting/`, from the `binaries` branch of `brdmaker/freerouting`). The pinned build routed a 120-net KiCad 10 board headless with its bundled JRE; `kicad-setup` itself has not run it from this repo, so run `setup-freerouting.sh -V` first.
-- Everything else here was run against the bundled build. Generated symbols and
+- Other tools, except the gallery, were run against the bundled build. Generated symbols and
   footprints still need checking against the part's datasheet.
 - SolidCraft's CLI is fetched by `kicad-3d/scripts/setup-solidcraft.sh` from the
   prebuilt `bin-cli-*` branch of `brdmaker/solidcraft` (checksum verified), with

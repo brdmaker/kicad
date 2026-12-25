@@ -46,6 +46,14 @@ Reserve underside access at placement. Regenerate the standard front and mirrore
 back map and coordinate CSV after routing and when the board changes. Include
 them with the review files. Flag missing access or front contacts explicitly.
 
+## Mobile review for every project
+
+Build a [kicad-gallery](../kicad-gallery/SKILL.md) mobile 3D review and
+offline HTML as soon as the board outline is closed. Refresh both for
+handoff. Include the current probe map and fixture CSV, both PCB faces,
+assembly views and a separate download for each available design package.
+Keep the review outside the fabrication archive.
+
 ## During phase 8
 
 Use [`kicad-tune`](../kicad-tune/SKILL.md) to improve one circuit block at a time.

@@ -101,3 +101,8 @@ KiCad in a test board (a footprint with the model exported at 63.6 KB against
 - Component bodies are absent from headless PNG renders (see above).
 - Generated bodies are blocky approximations, and the footprint orientation
   convention is assumed: pin 1 top left, model origin at the footprint origin.
+
+## Mobile handoff
+
+Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
+Use assembled STEP coordinates and include the actual mounting hardware.

@@ -85,3 +85,8 @@ coordinates and mechanical data. Independently check mask expansion, copper
 clearance, probe access, loading and fixture safety.
 
 Run `python3 -m unittest discover -s tests` from this skill directory.
+
+## Mobile handoff
+
+Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
+Compare every selectable probe against the fixture CSV and include the static map.
