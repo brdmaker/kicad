@@ -46,6 +46,13 @@ Reserve underside access at placement. Regenerate the standard front and mirrore
 back map and coordinate CSV after routing and when the board changes. Include
 them with the review files. Flag missing access or front contacts explicitly.
 
+## Front panel design
+
+For projects with a faceplate, use [kicad-panel](../kicad-panel/SKILL.md)
+during placement and at handoff. Reserve the actual cutter radii, plug access
+and fastener clearance. Include the product name on a single natural laser
+marking and supply the matching machining DXF and proof.
+
 ## Mobile review for every project
 
 Build a [kicad-gallery](../kicad-gallery/SKILL.md) mobile 3D review and

@@ -106,3 +106,5 @@ KiCad in a test board (a footprint with the model exported at 63.6 KB against
 
 Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
 Use assembled STEP coordinates and include the actual mounting hardware.
+For faceplates, use [kicad-panel](../kicad-panel/SKILL.md) and check the
+rounded openings against the mating hardware before packaging the panel.

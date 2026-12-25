@@ -15,6 +15,7 @@ Skills that drive KiCad headlessly from Claude Code: the `kicad-*` skills on a b
 | `kicad-fab-export` | Gerbers, drill, placement, BOM and a fabricator zip |
 | `kicad-net-classes` | Decide the current of each net in the schematic, split heavy returns from signal grounds (net tie), write net classes with the right widths into the project, check a routed board against them (`netclass.py width`, `netclass.py report`) |
 | `kicad-route` | Routing with the KiCad 10.0.8 bundle, and tools for finishing: stitching vias, a path for a single connection, moving parts free, splitting a net, `.kicad_dru` pitfalls |
+| [`kicad-panel`](skills/kicad-panel/SKILL.md) | Create black anodized aluminium panels, 2 mm cutter profiles, single-colour laser masks and fit proofs |
 | [`kicad-gallery`](skills/kicad-gallery/SKILL.md) | Build a mobile 3D viewer and offline gallery for every project, including assembly layers, probes and downloads |
 | [`kicad-probe-map`](skills/kicad-probe-map/SKILL.md) | Plan B.Cu test points for one-sided fixtures and generate front/back probe maps and fixture coordinates |
 | [`kicad-tune`](skills/kicad-tune/SKILL.md) | Tune one circuit block at a time, compare electrical paths and DRC reports, and preserve verified routing |

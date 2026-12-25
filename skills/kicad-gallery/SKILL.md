@@ -42,6 +42,10 @@ downloads and links to other versions belong to the online page only.
 
 ## Add an assembly
 
+For a front panel use [kicad-panel](../kicad-panel/SKILL.md). Show the
+natural-metal preview on the assembled face, include the flat proof and
+offer the DXF and laser mask as a separate panel download.
+
 Keep a gallery.json beside the project inputs. Paths are relative to that
 file. Supply only trusted local files and use a dedicated output folder.
 Run the same command with `--config /path/to/gallery.json`. Remove missing

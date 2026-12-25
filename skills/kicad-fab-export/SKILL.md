@@ -79,3 +79,5 @@ include an MPN or LCSC field.
 
 Build the [interactive gallery](../kicad-gallery/SKILL.md) for every PCB project.
 Keep the mobile review outside the manufacturing ZIP and link the checked files separately.
+For faceplates, use [kicad-panel](../kicad-panel/SKILL.md) and check the
+rounded openings against the mating hardware before packaging the panel.
